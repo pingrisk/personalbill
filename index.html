@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#123b38">
+  <title>個人現金流控制台</title>
+  <meta name="description" content="可跨裝置同步的個人現金流、還款日程與新收入分配工具">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cloud-styles.css">
+</head>
+<body>
+  <header><div><p class="eyebrow">YING PING · CASH FLOW</p><h1>個人現金流控制台</h1><p id="todayLabel" class="muted"></p></div><div class="header-actions"><span id="syncStatus" class="sync-status">僅儲存於本機</span><button id="cloudLogin" class="ghost">Google 登入</button><button id="cloudLogout" class="ghost" hidden>登出</button><button id="quickIncome" class="primary">＋ 新收入</button></div></header>
+  <main>
+    <section class="hero card">
+      <div><span>目前帳上現金</span><strong id="cashNow">$0</strong></div>
+      <div><span>下一筆要繳</span><strong id="nextDue">—</strong><small id="nextDueMeta"></small></div>
+      <div><span>本月安全可花</span><strong id="safeMonth">$0</strong></div>
+    </section>
+    <section class="safe-grid">
+      <article class="card"><span>今日安全可花</span><strong id="safeToday">$0</strong><small>依本月剩餘天數平均</small></article>
+      <article class="card"><span>本週安全可花</span><strong id="safeWeek">$0</strong><small>未來 7 天上限</small></article>
+      <article class="card"><span>緊急預備金</span><strong id="fundStatus">$0 / $10,000</strong><div class="bar"><i id="fundBar"></i></div></article>
+    </section>
+    <nav class="tabs" aria-label="功能選單">
+      <button class="active" data-tab="overview">總覽</button><button data-tab="calendar">還款月曆</button><button data-tab="records">收支紀錄</button><button data-tab="plan">新收入分配</button><button data-tab="settings">固定款與資料</button>
+    </nav>
+    <section id="overview" class="panel active">
+      <div class="section-head"><div><h2>本月預算餘額</h2><p class="muted">已支出會即時扣除分類預算</p></div><input id="monthPicker" type="month"></div>
+      <div id="budgetList" class="budget-list"></div>
+      <article class="card warning"><h3>現金流體檢</h3><p id="cashflowHealth"></p></article>
+    </section>
+    <section id="calendar" class="panel"><div class="section-head"><h2>還款月曆</h2><div><button id="prevMonth" class="ghost">‹</button><span id="calendarTitle"></span><button id="nextMonth" class="ghost">›</button></div></div><div id="calendarGrid" class="calendar"></div><div id="dueList" class="due-list"></div></section>
+    <section id="records" class="panel"><div class="section-head"><h2>收入與支出</h2><button id="addRecord" class="primary">＋ 新增</button></div><div id="recordList" class="record-list"></div></section>
+    <section id="plan" class="panel"><div class="two-col"><form id="allocationForm" class="card form"><h2>新收入怎麼分配？</h2><label>新收入金額<input id="newIncomeAmount" type="number" min="0" step="1" required placeholder="例如 5000"></label><button class="primary" type="submit">產生建議</button></form><div id="allocationResult" class="card"><h2>建議順序</h2><p class="muted">輸入金額後，依「避免逾期 → 補缺口 → 預備金 → 高利債 → 生活預算」分配。</p></div></div></section>
+    <section id="settings" class="panel"><div class="section-head"><div><h2>固定款設定</h2><p class="muted">每月固定款會自動延續。</p></div><button id="addFixed" class="primary">＋ 新增固定款</button></div><div id="fixedList" class="record-list"></div><div class="card data-tools"><h2>資料管理</h2><p id="storageDescription" class="muted">尚未登入時，資料只保存在這台裝置的瀏覽器；本工具不連接銀行。</p><div><button id="exportData" class="ghost">匯出備份</button><label class="file-btn">匯入備份<input id="importData" type="file" accept="application/json"></label><button id="resetData" class="danger">重設全部資料</button></div></div></section>
+  </main>
+  <dialog id="recordDialog"><form id="recordForm" method="dialog" class="form"><div class="dialog-head"><h2 id="recordDialogTitle">新增收支</h2><button type="button" class="icon close-dialog">×</button></div><input id="recordId" type="hidden"><label>類型<select id="recordType"><option value="expense">支出</option><option value="income">收入</option></select></label><label>日期<input id="recordDate" type="date" required></label><label>項目<input id="recordName" required maxlength="40"></label><label>金額<input id="recordAmount" type="number" min="0" step="1" required></label><label>分類<select id="recordCategory"></select></label><div class="actions"><button type="button" class="ghost close-dialog">取消</button><button class="primary" value="default">儲存</button></div></form></dialog>
+  <dialog id="fixedDialog"><form id="fixedForm" method="dialog" class="form"><div class="dialog-head"><h2>固定款</h2><button type="button" class="icon close-fixed">×</button></div><input id="fixedId" type="hidden"><label>名稱<input id="fixedName" required maxlength="40"></label><label>每月日期<input id="fixedDay" type="number" min="1" max="31" required></label><label>金額<input id="fixedAmount" type="number" min="0" required></label><label>備註<input id="fixedNote" maxlength="80"></label><label class="check"><input id="fixedDebt" type="checkbox">列為債務還款</label><div class="actions"><button type="button" class="ghost close-fixed">取消</button><button class="primary" value="default">儲存</button></div></form></dialog>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="cloud.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

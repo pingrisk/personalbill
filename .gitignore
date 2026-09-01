@@ -1,0 +1,4 @@
+*.backup.json
+現金流控制台備份-*.json
+.DS_Store
+Thumbs.db

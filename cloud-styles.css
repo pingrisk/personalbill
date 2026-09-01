@@ -1,0 +1,10 @@
+.header-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+.sync-status { font-size:.78rem; color:var(--muted); padding:7px 9px; border:1px solid var(--line); border-radius:999px; background:var(--card); }
+.sync-status[data-mode="online"] { color:#287457; background:#e4f3e9; }
+.sync-status[data-mode="syncing"] { color:#8a641d; }
+.sync-status[data-mode="error"] { color:var(--red); background:#f6dfdc; }
+@media (max-width:680px) {
+  .header-actions { max-width:58%; gap:5px; }
+  .sync-status { width:100%; text-align:center; }
+  .header-actions .ghost, .header-actions .primary { font-size:.82rem; padding:8px 9px; }
+}
